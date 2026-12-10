@@ -12,6 +12,13 @@ import {
   unapproveQuestion,
 } from './actions'
 
+const CHOICE_TESTIDS = [
+  'question-choice-1',
+  'question-choice-2',
+  'question-choice-3',
+  'question-choice-4',
+] as const
+
 type Question = {
   id: string
   body: string
@@ -167,7 +174,7 @@ export default async function ManagePage({
                   선택지 {i}
                 </label>
                 <input
-                  data-testid={`question-choice-${i}`}
+                  data-testid={CHOICE_TESTIDS[i - 1]}
                   id={`choice_${i}`}
                   name={`choice_${i}`}
                   className={inputCls}
@@ -312,7 +319,7 @@ export default async function ManagePage({
                   <input type="hidden" name="contest_id" value={id} />
                   <input type="hidden" name="question_id" value={q.id} />
                   <button
-                    data-testid="question-unapprove"
+                    data-testid="approval-cancel"
                     type="submit"
                     className="rounded border border-black/25 px-3 py-1.5 text-sm dark:border-white/30"
                   >

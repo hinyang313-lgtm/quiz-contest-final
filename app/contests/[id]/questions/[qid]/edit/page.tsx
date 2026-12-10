@@ -5,6 +5,13 @@ import { getMe } from '@/lib/session'
 import { one, type SearchParams } from '@/lib/route-types'
 import { updateQuestion } from '../../../manage/edit-actions'
 
+const CHOICE_TESTIDS = [
+  'question-choice-1',
+  'question-choice-2',
+  'question-choice-3',
+  'question-choice-4',
+] as const
+
 // 초안 고치기. 공고 2.2절 1번 「자기가 만든 대회의 문항과 정답만 등록하거나
 // 수정할 수 있음」. manage 화면과 다른 화면이므로 question-* 표지가 겹치지 않는다.
 export default async function EditQuestionPage({
@@ -92,7 +99,7 @@ export default async function EditQuestionPage({
                   선택지 {i}
                 </label>
                 <input
-                  data-testid={`question-choice-${i}`}
+                  data-testid={CHOICE_TESTIDS[i - 1]}
                   id={`choice_${i}`}
                   name={`choice_${i}`}
                   defaultValue={q.choices[i - 1] ?? ''}
