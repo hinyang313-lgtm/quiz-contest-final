@@ -214,6 +214,16 @@ revoke all on qz_sources   from anon;
 -- 로그인 실패 기록은 서버(service_role)만 다룬다
 revoke all on qz_login_failures from anon, authenticated;
 
+-- 대회 쓰기는 로그인한 출제자만 (RLS 정책이 자기 대회·시작 전으로 다시 좁힌다).
+-- 로그인하지 않은 사람에게는 쓰기 권한 자체를 남기지 않는다.
+revoke insert, update, delete on qz_contests from anon;
+
+-- TRUNCATE 는 RLS 를 아예 거치지 않으므로 어느 테이블에서도 남겨두지 않는다.
+revoke truncate, references, trigger on
+  qz_profiles, qz_contests, qz_questions, qz_sources,
+  qz_attempts, qz_attempt_questions, qz_responses
+  from anon, authenticated;
+
 
 -- ============================================================================
 -- 5. RLS 정책
@@ -404,6 +414,14 @@ where a.submitted_at is not null
 
 grant select on qz_leaderboard to anon, authenticated;
 
+-- 뷰는 소유자(postgres) 권한으로 돌므로(security_invoker off) 뷰를 거친 접근에는
+-- 기반 테이블의 RLS가 적용되지 않는다. 그래서 읽기 말고는 모두 거둔다.
+-- Supabase 의 public 스키마 기본 권한(alter default privileges ... grant all)이
+-- 새로 만든 뷰에 insert/update/delete/truncate 까지 자동으로 주기 때문에,
+-- 위의 grant select 만으로는 쓰기 권한이 남는다.
+revoke insert, update, delete, truncate, references, trigger
+  on qz_leaderboard from anon, authenticated;
+
 -- 6.2 대회 목록 (R-50 ~ R-52) ------------------------------------------------
 -- 승인 문항 수를 세려고 qz_questions 를 열지 않아도 되게 한다.
 -- 정답은 이 뷰에 없다.
@@ -420,6 +438,12 @@ select
 from qz_contests c;
 
 grant select on qz_contest_public to anon, authenticated;
+
+-- qz_contest_public 은 id/title/starts_at/ends_at 이 자동 갱신 가능한 열이어서,
+-- 쓰기 권한이 남아 있으면 로그인하지 않은 사람이 이 뷰를 통해 qz_contests 의
+-- 제목과 시작/종료 시각을 고치거나 대회를 지울 수 있다 (RLS 우회).
+revoke insert, update, delete, truncate, references, trigger
+  on qz_contest_public from anon, authenticated;
 
 
 -- ============================================================================
