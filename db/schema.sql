@@ -832,6 +832,121 @@ $$;
 
 
 -- ============================================================================
+-- 7.8 시각 규칙 트리거 (공고 2.2절 3번)
+--
+--   RLS 정책에도 now() < starts_at 조건이 있으나, RLS 는 security definer
+--   함수와 service_role 에는 적용되지 않는다. 트리거는 경로와 무관하게
+--   모든 쓰기에 걸리므로 차단 위치를 하나 더 둔다 (CLAUDE.md 4절
+--   "가능하면 둘 다").
+--
+--   공고 원문(2.2절 3번):
+--     「시작 시각은 지금 이후의 어느 때로든 정할 수 있어야 함」  ← 능력 요건
+--     「대회 길이(…)는 6분 이상 24시간 이하이며, 출제자가 이 범위 안에서 정함」
+--     「대회의 시작 시각이 지나면 출제자도 그 대회의 문항, 정답, 시작 시각,
+--       종료 시각을 고칠 수 없으며, 문항을 추가하거나, 삭제하거나, 승인하거나,
+--       승인을 취소할 수도 없음」                                ← 금지 규칙
+--
+--   시작 시각을 과거로 "거부"하라는 요구는 공고에 없다. 다만 과거로 한참
+--   물린 대회를 만들면 응시 창과 아래 수정 잠금을 함께 피할 수 있으므로,
+--   2분의 여유를 두고 그보다 더 과거인 것만 막는다. 채점 프로그램이 현재
+--   분(이미 몇 초 지난 값)을 넣어도 통과한다.
+-- ============================================================================
+
+create or replace function qz_contest_time_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_grace    interval := interval '2 minutes';
+  v_duration interval;
+begin
+  if tg_op = 'DELETE' then
+    -- 시작한 대회는 지울 수 없다 (지우면 문항·정답도 함께 사라진다)
+    if now() >= old.starts_at then
+      raise exception 'ERR_STARTED';
+    end if;
+    return old;
+  end if;
+
+  v_duration := new.ends_at - new.starts_at;
+  if v_duration < interval '6 minutes' or v_duration > interval '24 hours' then
+    raise exception 'ERR_DURATION';
+  end if;
+
+  if tg_op = 'INSERT' then
+    if new.starts_at < now() - v_grace then
+      raise exception 'ERR_STARTS_PAST';
+    end if;
+    return new;
+  end if;
+
+  -- UPDATE: 시작 시각이 지났으면 제목·시작 시각·종료 시각을 못 고친다
+  if now() >= old.starts_at then
+    if new.title     is distinct from old.title
+    or new.starts_at is distinct from old.starts_at
+    or new.ends_at   is distinct from old.ends_at then
+      raise exception 'ERR_STARTED';
+    end if;
+  end if;
+
+  if new.starts_at is distinct from old.starts_at
+     and new.starts_at < now() - v_grace then
+    raise exception 'ERR_STARTS_PAST';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists qz_contests_time_guard on qz_contests;
+create trigger qz_contests_time_guard
+  before insert or update or delete on qz_contests
+  for each row execute function qz_contest_time_guard();
+
+
+-- 문항: 시작 시각이 지나면 추가·수정·삭제·승인·승인취소 전부 막는다.
+create or replace function qz_question_start_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_starts timestamptz;
+begin
+  select starts_at into v_starts
+    from qz_contests
+   where id = coalesce(new.contest_id, old.contest_id);
+
+  if v_starts is not null and now() >= v_starts then
+    raise exception 'ERR_STARTED';
+  end if;
+
+  -- 대회를 옮겨 잠금을 피하는 것도 막는다
+  if tg_op = 'UPDATE' and new.contest_id is distinct from old.contest_id then
+    raise exception 'ERR_MOVE_CONTEST';
+  end if;
+
+  return case tg_op when 'DELETE' then old else new end;
+end;
+$$;
+
+drop trigger if exists qz_questions_start_guard on qz_questions;
+create trigger qz_questions_start_guard
+  before insert or update or delete on qz_questions
+  for each row execute function qz_question_start_guard();
+
+
+-- 자료: 시작 시각이 지나면 고칠 수 없다. 근거 문장 검사의 기준이기 때문이다.
+drop trigger if exists qz_sources_start_guard on qz_sources;
+create trigger qz_sources_start_guard
+  before insert or update or delete on qz_sources
+  for each row execute function qz_question_start_guard();
+
+
+-- ============================================================================
 -- 8. 함수 실행 권한
 --    public 에서 회수한 뒤 필요한 역할에만 준다.
 -- ============================================================================
