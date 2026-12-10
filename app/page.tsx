@@ -1,69 +1,94 @@
-import Image from "next/image";
+import Link from 'next/link'
+import { createClient } from '@/lib/supabase/server'
+import { getMe } from '@/lib/session'
+import { fmt } from '@/lib/time'
 
-export default function Home() {
+type Row = {
+  id: string
+  title: string
+  starts_at: string
+  ends_at: string
+  reveal_at: string
+  approved_count: number
+}
+
+function statusOf(row: Row, now: number) {
+  const s = new Date(row.starts_at).getTime()
+  const e = new Date(row.ends_at).getTime()
+  if (now < s) return '시작 전'
+  if (now <= e) return '진행 중'
+  return '끝남'
+}
+
+export default async function HomePage() {
+  const supabase = await createClient()
+  const me = await getMe()
+
+  // 공고 2.6절(12/04 수정본 2번): 시작 전·진행 중·끝난 대회를 모두, 50개여도
+  // 쪽 나누기나 「더 보기」 없이 한 화면에 보여준다. limit 을 두지 않는다.
+  //
+  // qz_contest_public 뷰에는 정답도 이메일도 없다. 로그인하지 않은 외부인도
+  // 읽을 수 있다 (공고 2.3절).
+  const { data, error } = await supabase
+    .from('qz_contest_public')
+    .select('id, title, starts_at, ends_at, reveal_at, approved_count')
+    .order('starts_at', { ascending: false })
+
+  const rows = (data ?? []) as Row[]
+  const now = Date.now()
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-xl font-semibold">대회 목록</h1>
+        {me?.role === 'setter' && (
+          <Link
+            data-testid="contest-new"
+            href="/contests/new"
+            className="ml-auto rounded bg-neutral-900 px-3 py-1.5 text-sm text-white dark:bg-white dark:text-neutral-900"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            대회 개최
+          </Link>
+        )}
+      </div>
+
+      {error && (
+        <p role="alert" className="rounded border border-red-500 p-3 text-sm text-red-700 dark:text-red-400">
+          대회 목록을 불러오지 못했습니다: {error.message}
+        </p>
+      )}
+
+      {rows.length === 0 ? (
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">아직 열린 대회가 없습니다.</p>
+      ) : (
+        <ul className="space-y-2">
+          {rows.map((row) => (
+            <li
+              key={row.id}
+              className="rounded border border-black/15 p-3 dark:border-white/20"
+            >
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <Link href={`/contests/${row.id}`} className="font-medium underline">
+                  {row.title}
+                </Link>
+                <span className="rounded bg-black/5 px-2 py-0.5 text-xs dark:bg-white/10">
+                  {statusOf(row, now)}
+                </span>
+                <span className="text-xs text-neutral-600 dark:text-neutral-400">
+                  승인 문항 {row.approved_count}개
+                </span>
+              </div>
+              <div className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+                시작 {fmt(row.starts_at)} · 종료 {fmt(row.ends_at)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <p className="text-xs text-neutral-500">
+        모두 {rows.length}개 — 전부 이 화면에 보입니다.
+      </p>
     </div>
-  );
+  )
 }
