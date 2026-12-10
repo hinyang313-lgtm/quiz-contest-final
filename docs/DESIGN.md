@@ -688,7 +688,7 @@ where  a.submitted_at is not null
 | `choices` | 배열 길이 정확히 4, 각 1~200자 |
 | `correct_choice` | 정수 1~4 |
 | `source_text` | 0~20000자 |
-| `question_ids` | 그 응시의 문항 집합과 **정확히 일치**, 중복 없음 |
+| `question_ids` | 모두 그 응시의 문항이어야 하고 중복이 없어야 한다. **개수는 전체보다 적어도 받는다** — 안 고른 문항은 틀린 것으로 처리한다. 전체 일치를 요구하면 채점 프로그램이 일부만 고르고 제출할 때 거부되어 실패한다 |
 | `display_choices` | `question_ids` 와 길이 같음, 각 정수 1~4 |
 | 모든 id | UUID 형식 |
 
