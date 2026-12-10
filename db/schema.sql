@@ -946,6 +946,45 @@ create trigger qz_sources_start_guard
   for each row execute function qz_question_start_guard();
 
 
+-- 7.9 승인 취소 (공고 2.2절 3번) ---------------------------------------------
+-- 공고는 「시작 시각이 지나면 … 승인을 취소할 수도 없음」이라고 하므로
+-- 시작 전에는 할 수 있어야 한다. qz_questions 의 update 정책은
+-- USING (approved = false) 이라 REST 로는 승인된 행을 건드릴 수 없다.
+-- 그래서 security definer 함수로 두고, 시작 뒤에는
+-- qz_question_start_guard 트리거가 다시 막는다.
+create or replace function qz_unapprove_question(p_question_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_q       qz_questions;
+  v_contest qz_contests;
+begin
+  if auth.uid() is null then
+    raise exception 'ERR_AUTH';
+  end if;
+
+  select * into v_q from qz_questions where id = p_question_id;
+  if not found then
+    raise exception 'ERR_NO_QUESTION';
+  end if;
+
+  select * into v_contest from qz_contests where id = v_q.contest_id;
+  if v_contest.setter_id <> auth.uid() then
+    raise exception 'ERR_NOT_SETTER';
+  end if;
+
+  if now() >= v_contest.starts_at then
+    raise exception 'ERR_STARTED';
+  end if;
+
+  update qz_questions set approved = false where id = p_question_id;
+end;
+$$;
+
+
 -- ============================================================================
 -- 8. 함수 실행 권한
 --    public 에서 회수한 뒤 필요한 역할에만 준다.
@@ -956,6 +995,7 @@ revoke all on function qz_get_attempt(uuid)                   from public;
 revoke all on function qz_submit_answers(uuid, uuid[], int[])  from public;
 revoke all on function qz_record_leave(uuid)                  from public;
 revoke all on function qz_approve_question(uuid)              from public;
+revoke all on function qz_unapprove_question(uuid)            from public;
 revoke all on function qz_my_answers(uuid)                    from public;
 revoke all on function qz_contest_attempts(uuid)              from public;
 
@@ -964,6 +1004,7 @@ grant execute on function qz_get_attempt(uuid)                  to authenticated
 grant execute on function qz_submit_answers(uuid, uuid[], int[]) to authenticated;
 grant execute on function qz_record_leave(uuid)                 to authenticated;
 grant execute on function qz_approve_question(uuid)             to authenticated;
+grant execute on function qz_unapprove_question(uuid)           to authenticated;
 grant execute on function qz_my_answers(uuid)                   to authenticated;
 grant execute on function qz_contest_attempts(uuid)             to authenticated;
 
