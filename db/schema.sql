@@ -453,6 +453,15 @@ revoke insert, update, delete, truncate, references, trigger
 -- ============================================================================
 
 -- 7.1 응시 시작 (R-17, R-18, R-19, R-26, R-30) -------------------------------
+-- 선택지 1~4의 무작위 순열. volatile 이라 행마다 새로 평가된다 (R-26).
+create or replace function qz_shuffle4()
+returns int[]
+language sql
+volatile
+as $$ select array(select g from generate_series(1, 4) g order by random()) $$;
+
+revoke all on function qz_shuffle4() from public;
+
 create or replace function qz_start_attempt(p_contest_id uuid)
 returns uuid
 language plpgsql
@@ -509,12 +518,17 @@ begin
 
   -- 문항 순서와 문항별 선택지 순서를 여기서 한 번만 섞어 저장한다 (R-26).
   -- 재진입 때 다시 섞지 않는다 (설계 16.2절).
+  -- 선택지 섞기는 반드시 qz_shuffle4() 로 한다. 인라인으로
+  --   array(select g from generate_series(1,4) g order by random())
+  -- 라고 쓰면 q 를 참조하지 않는 비상관 서브쿼리라서 INSERT 전체에서 한 번만
+  -- 평가되고, 한 응시의 모든 문항이 같은 선택지 순서를 받는다.
+  -- (2026-12-11 실제 응시로 확인: 5문항이 모두 [4,1,3,2] 였다.)
   insert into qz_attempt_questions (attempt_id, question_id, display_order, choice_order)
   select
     v_attempt,
     q.id,
     row_number() over (order by random()),
-    array(select g from generate_series(1, 4) g order by random())
+    qz_shuffle4()
   from qz_questions q
   where q.contest_id = p_contest_id and q.approved;
 
