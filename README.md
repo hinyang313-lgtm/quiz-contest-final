@@ -13,11 +13,12 @@
 
 | 항목 | 값 |
 |---|---|
-| 배포 주소 (Vercel) | *아직 배포하지 않았다. 배포 뒤 이 줄을 채운다.* |
-| Supabase 프로젝트 주소 | *프로젝트 생성 중. 받으면 이 줄을 채운다.* |
+| 배포 주소 (Vercel) | https://quiz-contest-final-ashen.vercel.app |
+| Supabase 프로젝트 주소 | https://tngzsuznnrhicgbsdpya.supabase.co |
 
-> 이 두 줄은 아직 비어 있다. 추측한 값을 적지 않는다 — 공고 3.2절 2번은 제출칸
-> 주소가 틀리면 평가하지 못한 항목을 모두 실패로 간주한다.
+> publishable 키(옛 anon 키)는 브라우저에 공개되어도 되는 값이며 e-class 제출칸
+> 3번 줄에 주소와 함께 한 줄로 적는다. secret 키와 오픈라우터 키는 적지 않는다
+> (공고 2.7.1항).
 
 ## 쓰는 법
 
