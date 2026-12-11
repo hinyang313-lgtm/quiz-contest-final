@@ -1,0 +1,14 @@
+- generic [active] [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - generic [ref=f1e3]:
+      - link "퀴즈 대회" [ref=f1e4] [cursor=pointer]:
+        - /url: /
+      - generic [ref=f1e5]:
+        - generic [ref=f1e25]: 응시자2 · 응시자
+        - button "로그아웃" [ref=f1e27]
+  - main [ref=f1e7]
+  - contentinfo [ref=f1e20]:
+    - generic [ref=f1e21]:
+      - generic [ref=f1e22]: "빌드: 6bb7325"
+      - generic [ref=f1e23]: "제출자: 1957 양해인"
+  - alert [ref=f1e24]

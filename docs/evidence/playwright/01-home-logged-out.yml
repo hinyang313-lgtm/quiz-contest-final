@@ -1,0 +1,73 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - link "퀴즈 대회" [ref=e4] [cursor=pointer]:
+        - /url: ""
+      - link "로그인" [ref=e6] [cursor=pointer]:
+        - /url: login
+  - main [ref=e7]:
+    - generic [ref=e8]:
+      - heading "대회 목록" [level=1] [ref=e10]
+      - list [ref=e11]:
+        - listitem [ref=e12]:
+          - generic [ref=e13]:
+            - link "ZZ 미래" [ref=e14] [cursor=pointer]:
+              - /url: contests/dddd0005-0000-4000-8000-000000000001
+            - generic [ref=e15]: 끝남
+            - generic [ref=e16]: 승인 문항 0개
+          - generic [ref=e17]: 시작 2026. 12. 11. 01:45 · 종료 2026. 12. 11. 02:45
+        - listitem [ref=e18]:
+          - generic [ref=e19]:
+            - link "검증 대회 E — 정답공개" [ref=e20] [cursor=pointer]:
+              - /url: contests/ee000001-0000-4000-8000-000000000001
+            - generic [ref=e21]: 끝남
+            - generic [ref=e22]: 승인 문항 5개
+          - generic [ref=e23]: 시작 2026. 12. 11. 00:37 · 종료 2026. 12. 11. 00:43
+        - listitem [ref=e24]:
+          - generic [ref=e25]:
+            - link "검증 대회 B — 정상제출" [ref=e26] [cursor=pointer]:
+              - /url: contests/2d5c8cf9-3227-45bb-b36f-60315311f83b
+            - generic [ref=e27]: 끝남
+            - generic [ref=e28]: 승인 문항 5개
+          - generic [ref=e29]: 시작 2026. 12. 11. 00:30 · 종료 2026. 12. 11. 01:30
+        - listitem [ref=e30]:
+          - generic [ref=e31]:
+            - link "검증 대회 C — 지각제출" [ref=e32] [cursor=pointer]:
+              - /url: contests/cc000001-0000-4000-8000-000000000001
+            - generic [ref=e33]: 끝남
+            - generic [ref=e34]: 승인 문항 5개
+          - generic [ref=e35]: 시작 2026. 12. 11. 00:28 · 종료 2026. 12. 11. 02:28
+        - listitem [ref=e36]:
+          - generic [ref=e37]:
+            - link "검증 대회 D — 정답공개" [ref=e38] [cursor=pointer]:
+              - /url: contests/dd000001-0000-4000-8000-000000000001
+            - generic [ref=e39]: 끝남
+            - generic [ref=e40]: 승인 문항 5개
+          - generic [ref=e41]: 시작 2026. 12. 11. 00:28 · 종료 2026. 12. 11. 00:34
+        - listitem [ref=e42]:
+          - generic [ref=e43]:
+            - link "검증 대회 A — 정답공개" [ref=e44] [cursor=pointer]:
+              - /url: contests/22168ab6-3caa-4c3f-a48e-ffa8304d976d
+            - generic [ref=e45]: 끝남
+            - generic [ref=e46]: 승인 문항 0개
+          - generic [ref=e47]: 시작 2026. 12. 11. 00:16 · 종료 2026. 12. 11. 00:23
+        - listitem [ref=e48]:
+          - generic [ref=e49]:
+            - link "ZZ 곧시작" [ref=e50] [cursor=pointer]:
+              - /url: contests/dddd0006-0000-4000-8000-000000000001
+            - generic [ref=e51]: 끝남
+            - generic [ref=e52]: 승인 문항 0개
+          - generic [ref=e53]: 시작 2026. 12. 10. 23:47 · 종료 2026. 12. 11. 01:15
+        - listitem [ref=e54]:
+          - generic [ref=e55]:
+            - link "ZZ 지금시작" [ref=e56] [cursor=pointer]:
+              - /url: contests/dddd0004-0000-4000-8000-000000000001
+            - generic [ref=e57]: 끝남
+            - generic [ref=e58]: 승인 문항 0개
+          - generic [ref=e59]: 시작 2026. 12. 10. 23:44 · 종료 2026. 12. 11. 00:45
+      - paragraph [ref=e60]: 모두 8개 — 전부 이 화면에 보입니다.
+  - contentinfo [ref=e61]:
+    - generic [ref=e62]:
+      - generic [ref=e63]: "빌드: 6bb7325"
+      - generic [ref=e64]: "제출자: 1957 양해인"
+  - alert [ref=e65]

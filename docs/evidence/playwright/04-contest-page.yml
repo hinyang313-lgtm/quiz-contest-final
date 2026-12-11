@@ -1,0 +1,28 @@
+- generic [active] [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - generic [ref=f1e3]:
+      - link "퀴즈 대회" [ref=f1e4] [cursor=pointer]:
+        - /url: /
+      - generic [ref=f1e5]:
+        - generic [ref=f1e25]: 응시자2 · 응시자
+        - button "로그아웃" [ref=f1e27]
+  - main [ref=f1e7]:
+    - generic [ref=f1e81]:
+      - generic [ref=f1e82]:
+        - heading "검증 대회 B — 정상제출" [level=1] [ref=f1e83]
+        - paragraph [ref=f1e84]: 끝남 · 시작 2026. 12. 11. 00:30 · 종료 2026. 12. 11. 01:30 · 승인 문항 5개
+        - paragraph [ref=f1e85]: 정답 공개 시각 2026. 12. 11. 01:35
+      - link "https://quiz-contest-final-ashen.vercel.app/contests/2d5c8cf9-3227-45bb-b36f-60315311f83b" [ref=f1e87] [cursor=pointer]:
+        - /url: ""
+      - generic [ref=f1e88]:
+        - link "순위표" [ref=f1e89] [cursor=pointer]:
+          - /url: /contests/2d5c8cf9-3227-45bb-b36f-60315311f83b/leaderboard
+        - link "내 답안" [ref=f1e90] [cursor=pointer]:
+          - /url: /contests/2d5c8cf9-3227-45bb-b36f-60315311f83b/my-answers
+      - link "내 답안 보기" [ref=f1e92] [cursor=pointer]:
+        - /url: /contests/2d5c8cf9-3227-45bb-b36f-60315311f83b/attempt
+  - contentinfo [ref=f1e20]:
+    - generic [ref=f1e21]:
+      - generic [ref=f1e22]: "빌드: 6bb7325"
+      - generic [ref=f1e23]: "제출자: 1957 양해인"
+  - alert [ref=f1e24]: 공정한 온라인 퀴즈 대회

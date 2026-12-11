@@ -1,0 +1,37 @@
+- generic [active] [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - generic [ref=f1e3]:
+      - link "퀴즈 대회" [ref=f1e4] [cursor=pointer]:
+        - /url: /
+      - generic [ref=f1e5]:
+        - generic [ref=f1e25]: 응시자2 · 응시자
+        - button "로그아웃" [ref=f1e27]
+  - main [ref=f1e7]:
+    - generic [ref=f1e93]:
+      - heading "검증 대회 B — 정상제출 — 순위표" [level=1] [ref=f1e94]
+      - paragraph [ref=f1e95]: 제한 시간 안에 제출한 응시만 보입니다. 지각 제출과 미제출은 빠집니다.
+      - table [ref=f1e96]:
+        - rowgroup [ref=f1e97]:
+          - row [ref=f1e98]:
+            - columnheader "순위" [ref=f1e99]
+            - columnheader "이름" [ref=f1e100]
+            - columnheader "점수" [ref=f1e101]
+            - columnheader "걸린 시간(초)" [ref=f1e102]
+        - rowgroup [ref=f1e103]:
+          - row [ref=f1e104]:
+            - cell "1" [ref=f1e105]
+            - cell "응시자1" [ref=f1e106]
+            - cell "2" [ref=f1e107]
+            - cell "264" [ref=f1e108]
+          - row [ref=f1e109]:
+            - cell "2" [ref=f1e110]
+            - cell "응시자2" [ref=f1e111]
+            - cell "0" [ref=f1e112]
+            - cell "4" [ref=f1e113]
+      - link "대회 화면으로" [ref=f1e114] [cursor=pointer]:
+        - /url: /contests/2d5c8cf9-3227-45bb-b36f-60315311f83b
+  - contentinfo [ref=f1e20]:
+    - generic [ref=f1e21]:
+      - generic [ref=f1e22]: "빌드: 6bb7325"
+      - generic [ref=f1e23]: "제출자: 1957 양해인"
+  - alert [ref=f1e24]: 공정한 온라인 퀴즈 대회
