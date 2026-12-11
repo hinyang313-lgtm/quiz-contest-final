@@ -386,3 +386,73 @@ Playwright MCP 로 배포 앱을 시험하다가 찾았다.
 표지 점검을 **첫 화면만 보고 끝내면 안 된다**는 걸 이번에 배웠다. 45개를
 「어느 화면에든 있으면 통과」로 세면 위치가 틀린 것을 놓친다. 공고 2.6절이
 표지마다 위치를 지정하고 있으므로, 표지별 **위치까지** 한 번 대조해야 한다.
+
+## 14. 2026-12-11 — 표지 45개를 「위치까지」 대조한 결과
+
+공고 2.6절을 PDF 원문에서 뽑아(19쪽, `assert '6분이상24시간이하' in flat` 통과)
+2.6.1~2.6.9항의 위치 규정과 배포 앱의 실제 위치를 하나씩 맞춰 보았다.
+
+### 14.1 어긋남 (고쳐야 함)
+
+**문항 넣기 칸과 승인 단추가 대회 화면에 없다.**
+
+공고 2.6.1항: 「문항 넣기 칸, 승인 단추, 응시 시작 단추는 대회 링크로 연
+대회 화면에 둠」. 바로 다음 줄에서 출제자 응시 목록만 「대회 화면에 두거나
+대회 화면의 링크로 갈 수 있게 함」이라고 따로 허용하므로, 문항·승인·응시시작은
+링크가 아니라 **그 화면에 있어야** 한다는 뜻으로 읽힌다.
+
+배포 앱의 실제 상태 (빌드 `5f9762a`):
+
+```
+출제자가 본 대회 화면 /contests/<id> 의 표지:
+   build-sha contest-link leaderboard-link logout my-answers-link submitter
+  공고 2.6.1항이 이 화면에 요구하는 것 중 없는 것:
+   question-body question-choice-1 question-choice-2 question-choice-3
+   question-choice-4 question-correct question-save source-text source-save
+   ai-draft question-criterion question-evidence question-evidence-source
+   question-approve
+  대회 화면의 링크 글자: [('manage','문항 다루기'), ('attempts','응시 목록')]
+
+/contests/<id>/manage 의 표지:
+   ai-draft approval-cancel build-sha logout question-body question-choice-1
+   question-choice-2 question-choice-3 question-choice-4 question-correct
+   question-criterion question-evidence question-evidence-source question-save
+   source-save source-text submitter
+```
+
+표지 14개가 공고가 지정한 화면이 아니라 `/manage` 에 있다. 채점 프로그램은
+`contest-link` 로 연 대회 화면에서 이것들을 찾으므로(2.6.10항: 자료를
+`source-text` 에 넣고 → 양식에 문항을 채워 `question-save` → 그 본문이 보이는
+초안의 `question-approve`), 지금 상태로는 그 흐름이 첫 단계에서 멈춘다.
+
+고치는 방향: 출제자가 자기 대회의 대회 화면을 열면 문항 넣기·자료·AI 초안·
+승인 영역이 **그 화면 안에** 보이게 한다. `/manage` 는 없애거나 같은 내용을
+보여 주는 화면으로 남긴다.
+
+### 14.2 맞음 (실행으로 확인)
+
+- `contest-link` — 첫 화면의 대회 목록, 대회마다 1개 (13절에서 고침)
+- 로그인 칸 4개 — `/login` (2.6.1항은 첫 화면이나 /login 을 허용)
+- `contest-new` — 대회 개최 칸이 첫 화면에 없으므로 그 화면으로 가는 링크
+- `start-attempt` — 대회 화면. 출제자가 볼 때는 없음(자기 대회에 응시 못 함)
+- `leave-count` — 출제자 화면의 응시 목록에 있음 (2.6.6항이 지정한 위치)
+- `attempt-question`·`answer-choice`·`submit-answers` — 응시 화면,
+  선택지는 모두 그 문항의 `attempt-question` 안 (`allChoicesInsideQuestions: true`)
+- `my-answers`·`my-score`·`my-answer-row`·`my-choice` — 내 답안 화면
+- `correct-choice` — 정답 공개 뒤에만. 공개 전 실물 확인:
+  `correctChoiceCount: 0`, 행 안 금지어 `bannedInsideAnyRow: []`
+  (2.6.7항의 「정답/오답/맞음/틀림/✓를 행 안에 두지 말 것」을 지킴.
+   「정답 공개 시각 …」 안내문은 행 **밖**이라 허용됨)
+- `my-answers-link`·`leaderboard-link` — 대회 화면
+- `leaderboard-row`·`rank`·`name`·`score`·`elapsed` — 순위표, 숫자만, 이메일 없음
+- `build-sha`·`submitter` — 모든 화면 아래쪽, 로그인하지 않은 첫 화면에도
+- 출제자 응시 목록 링크의 글자가 공고대로 「응시 목록」
+- **2.6.10항 한국 시각**: 배포 앱 폼에 `2026-12-11T10:38` 을 넣었더니
+  `01:38+00` (= 한국 시각 10:38) 로 저장됨
+
+### 14.3 작은 위험 (고치지 않음)
+
+- `leave-count` 가 응시 화면(응시자 쪽)에도 있다. 공고가 지정한 위치는
+  출제자 응시 목록이고 거기에도 있으므로 둘 다 있는 셈이다.
+- `contest-link` 가 대회 화면에도 있다(대회 주소를 글자로 보여 주는 `<a>`).
+  둘 다 그 대회 화면을 가리킨다.
