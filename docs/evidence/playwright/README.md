@@ -15,4 +15,8 @@
 | `05-leaderboard.yml` / `.png` | 순위표 | `leaderboard-row` 2개, `rank`·`score`·`elapsed` 가 숫자만, 이메일 없음 |
 | `06-home-contest-link-missing.yml` | 첫 화면 재확인 | **결함 발견** — 첫 화면 대회 목록의 링크 8개에 `data-testid="contest-link"` 가 없었다 (공고 2.6.1항·2.6.6항 위반). 이 스냅숏이 고치기 전 상태다 |
 
-고치기 전 상태는 커밋 `6bb7325`, 고친 커밋은 그 다음 커밋이다.
+| `07-home-contest-link-fixed.yml` / `.png` | 첫 화면 (고친 뒤) | 빌드 `5f9762a` — `contest-link` 8개, 목록 항목 수와 같고 전부 대회 화면으로 가는 `<a>` |
+| `08-contest-link-click-lands-on-contest.yml` | 대회 화면 | 첫 화면의 `contest-link` 를 눌러 그 대회 화면으로 간 결과 |
+
+고치기 전 상태는 커밋 `6bb7325`(스냅숏 `06-…`), 고친 커밋은 `5f9762a`
+(스냅숏 `07-…`, `08-…`)다.
