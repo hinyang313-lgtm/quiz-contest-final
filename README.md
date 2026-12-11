@@ -80,7 +80,7 @@
 |---|---|---|
 | `qz_sources` | `contest_id`, `source_text`, `updated_at` | 공고 2.5절 4번의 "대회의 자료". `qz_contests` 는 외부인도 조회해야 하므로 자료를 거기 두면 근거 문장의 원문이 응시자에게 노출된다 |
 | `qz_attempt_questions` | `attempt_id`, `question_id`, `display_order`, `choice_order` | 응시자별로 섞은 문항·선택지 순서를 저장한다. 재진입 때 같은 순서를 보여주고, 응시자가 고른 화면상 위치를 **섞기 전 번호**로 되돌리는 데 쓴다 |
-| `qz_login_failures` | `email`, `failed_at` | 로그인 **실패만** 기록한다. 성공한 로그인은 세지 않는다 |
+| `qz_login_failures` | `email`, `failed_at` | **앱이 쓰지 않는다.** 로그인 시도 제한을 설계했다가 공고에 그 요구가 없어 뺐다(`docs/DESIGN.md` 17.5절). 표만 남아 있고 `anon`·`authenticated` 권한과 정책이 없다 |
 
 ### 더한 열
 

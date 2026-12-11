@@ -17,19 +17,13 @@ import { recordLeave } from './actions'
  *
  * busy 만으로는 부족하다. busy 는 겹치는 호출만 막으므로, 두 번째 이벤트가
  * 걸러지는 것은 서버 왕복(배포 앱에서 평균 1583ms)이 두 이벤트 간격보다
- * 길기 때문일 뿐이다. 왕복이 짧아지면 그대로 2가 오른다. 그래서 왕복과 무관하게
- * COALESCE_MS 안의 연속 호출을 한 번으로 묶는다.
- * (docs/evidence/19-leave-count-duplicate-before.md 에 고치기 전 측정이 있다.)
- */
-
-/**
- * 한 번의 이탈에서 나온 연속 이벤트를 묶는 시간(밀리초).
+ * 길기 때문일 뿐이다. 왕복이 짧아지면 그대로 2가 오른다.
  *
- * 한 번의 탭 전환이 내는 두 이벤트는 수 밀리초 사이다. 사람이 벗어났다가
- * 돌아와 다시 벗어나는 데는 이보다 훨씬 오래 걸리므로, 1초는 진짜 이탈을
- * 놓치지 않으면서 한 번의 전환을 묶기에 넉넉하다.
+ * 처음에는 1초 창(COALESCE_MS)으로 묶었으나, 그러면 1초 안에 일어난 서로 다른
+ * 두 번의 이탈까지 1로 합쳐져 **덜 세는** 문제가 생겼다(배포 ef04ce4 에서
+ * 300ms 간격 이탈 2회가 +1 로 측정됨). 그래서 시간이 아니라 아래 away 상태로
+ * 묶는다. 측정은 docs/evidence/19-·20-·22-leave-count-*.md 에 있다.
  */
-const COALESCE_MS = 1000
 
 export function LeaveCounter({
   attemptId,
@@ -42,18 +36,28 @@ export function LeaveCounter({
 }) {
   const [count, setCount] = useState(initial)
   const busy = useRef(false)
-  // 마지막으로 이탈을 기록하기 시작한 시각. 서버 응답을 기다리는 중인지와
-  // 상관없이 시간으로 묶기 위해 따로 둔다.
-  const lastAt = useRef(0)
+  /**
+   * 지금 벗어나 있는 상태인가.
+   *
+   * 공고 2.2절 8번은 「응시 화면을 벗어난 횟수」를 센다. 한 번의 탭 전환은
+   * `blur` 와 `visibilitychange(hidden)` 를 둘 다 내므로 그대로 세면 1회에 2가
+   * 오른다. 전에는 1초 안의 연속 호출을 묶어 막았는데, 그러면 1초 안에 일어난
+   * **서로 다른 두 번의 이탈**도 1로 합쳐져 덜 세는 문제가 생긴다.
+   *
+   * 그래서 시간이 아니라 상태로 묶는다. 한 번 세면 `돌아옴`(`focus` 또는
+   * `visibilitychange → visible`) 을 받기 전까지 다시 세지 않는다. 한 번의
+   * 전환이 내는 두 이벤트는 그 사이에 `돌아옴`이 없으므로 1로 묶이고, 돌아왔다가
+   * 다시 나간 경우는 간격이 아무리 짧아도 2로 센다. 시간 임계값이 사라진다.
+   */
+  const away = useRef(false)
 
   useEffect(() => {
     if (disabled) return
 
     async function bump() {
-      const now = Date.now()
-      // 겹치는 호출(busy)과, 방금 센 이탈에서 이어진 호출(COALESCE_MS)을 거른다.
-      if (busy.current || now - lastAt.current < COALESCE_MS) return
-      lastAt.current = now
+      // 이미 벗어나 있다고 센 상태면(한 번의 전환이 낸 두 번째 이벤트) 거른다.
+      if (away.current || busy.current) return
+      away.current = true
       busy.current = true
       try {
         const next = await recordLeave(attemptId)
@@ -63,14 +67,22 @@ export function LeaveCounter({
       }
     }
 
+    // 돌아오면 다음 이탈을 다시 셀 수 있게 푼다.
+    function back() {
+      away.current = false
+    }
+
     function onVisibility() {
       if (document.visibilityState === 'hidden') void bump()
+      else back()
     }
 
     window.addEventListener('blur', bump)
+    window.addEventListener('focus', back)
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       window.removeEventListener('blur', bump)
+      window.removeEventListener('focus', back)
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [attemptId, disabled])

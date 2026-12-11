@@ -108,11 +108,17 @@ export async function updateContest(formData: FormData) {
     redirect(back + '?result=' + encodeURIComponent('막힘: 그 대회의 출제자만 고칠 수 있습니다'))
   }
 
-  const { error } = await supabase
+  // 시작 시각이 지나면 트리거와 정책이 막는데, 그때 오류가 아니라 0행으로
+  // 돌아오는 경로가 있다. 바뀐 행을 세어 아무것도 안 바뀌면 「막힘」으로 알린다.
+  const { data: changed, error } = await supabase
     .from('qz_contests')
     .update({ title: parsed.title, starts_at: parsed.startsIso, ends_at: parsed.endsIso })
     .eq('id', contestId)
+    .select('id')
 
   if (error) redirect(back + '?result=' + encodeURIComponent(blockedMessage(error)))
-  redirect(`/contests/${contestId}`)
+  if (!changed || changed.length === 0) {
+    redirect(back + '?result=' + encodeURIComponent('막힘: 대회 시작 시각이 지나 고칠 수 없습니다'))
+  }
+  redirect(`/contests/${contestId}?result=` + encodeURIComponent('제출: 대회를 고쳤습니다'))
 }

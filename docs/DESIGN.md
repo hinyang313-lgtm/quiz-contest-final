@@ -68,15 +68,13 @@ app/
   contests/[id]/attempts/page.tsx    출제자용 응시 목록
   contests/[id]/leaderboard/page.tsx 순위표
   contests/[id]/my-answers/page.tsx  내 답안
-  auth/callback/route.ts             깃허브 OAuth 코드 교환
-  api/ai-draft/route.ts              오픈라우터 호출
-  api/leave/route.ts                 이탈 횟수 기록
-  actions/*.ts                       서버 액션 (대회·문항·응시·인증)
+  auth/callback/route.ts             깃허브 OAuth 코드 교환 (유일한 라우트 핸들러)
+  **/actions.ts                      서버 액션 (대회·문항·응시·인증·이탈)
 proxy.ts                             세션 쿠키 갱신 + 낙관적 리다이렉트만
 lib/
   supabase/server.ts                 서버용 클라이언트 (publishable 키 + 사용자 쿠키)
-  supabase/browser.ts                브라우저용 클라이언트 (publishable 키)
-  supabase/admin.ts                  secret 키 클라이언트 — 스크립트 전용
+  supabase/client.ts                 브라우저용 클라이언트 (publishable 키)
+  ai.ts                              오픈라우터 호출 (import 'server-only')
   dal.ts                             세션·프로필 조회 (React cache)
   time.ts                            한국 시각 파싱·표시
 db/schema.sql                        마감판 DB 정의 (공고 2.7.2항)
@@ -88,13 +86,16 @@ scripts/seed-grading-accounts.ts     채점용 계정 5개 생성
 | 파일 | 키 | 쓰는 곳 | RLS |
 |---|---|---|---|
 | `lib/supabase/server.ts` | publishable | 서버 컴포넌트·서버 액션·라우트 핸들러 | **적용됨** (그 사용자로) |
-| `lib/supabase/browser.ts` | publishable | 로그인 폼, 이탈 감지 | 적용됨 |
-| `lib/supabase/admin.ts` | **secret** | `scripts/` 에서만 | 우회함 |
+| `lib/supabase/client.ts` | publishable | 로그인 폼 | 적용됨 |
 
-**`admin.ts` 는 런타임 코드에서 import 하지 않는다.** 채점용 계정 5개를 만드는
-스크립트에서만 쓰고, 그 스크립트는 로컬에서 실행하며 배포 경로에 들어가지
-않는다. 점수 계산처럼 권한이 필요한 일은 secret 키가 아니라 아래의
-`security definer` 함수가 맡으므로, 런타임에 secret 키가 필요한 지점이 없다.
+> **구현과 맞춘 기록 (2026-12-11).** 처음 설계의 `lib/supabase/admin.ts`(secret
+> 키 클라이언트)는 **만들지 않았다.** 채점용 계정은 Supabase 대시보드와 MCP 로
+> 만들었고, 런타임·저장소 코드에 secret 키를 읽는 곳이 없다. 아래 문단도 그에
+> 맞춰 읽는다. 브라우저 클라이언트의 파일 이름은 `client.ts` 다.
+
+**런타임에 secret 키가 필요한 지점이 없다.** 점수 계산처럼 권한이 필요한 일은
+secret 키가 아니라 아래의 `security definer` 함수가 맡는다. 그래서 secret 키
+클라이언트를 아예 만들지 않아도 됐고, 만들지 않았다.
 
 파일 맨 위에 `import 'server-only'` 를 넣어 클라이언트 번들에 섞이면 빌드가
 깨지게 한다.
@@ -520,12 +521,15 @@ where  a.submitted_at is not null
 ## 10. 이탈 횟수 기록 (R-27 ~ R-29)
 
 - 응시 화면에서 `document.visibilityState` 가 `hidden` 으로 바뀔 때, 그리고
-  `window` 가 `blur` 될 때 1회로 센다. 두 이벤트가 겹쳐 들어오므로 1초 안의
-  중복은 한 번으로 묶는다.
-- `navigator.sendBeacon('/api/leave', ...)` 로 보낸다. 탭을 떠나는 순간에도
-  전송이 끊기지 않는다. 쿠키가 함께 가므로 라우트 핸들러가 세션을 읽는다.
-- 라우트 핸들러는 `qz_record_leave` 를 부른다. 응시 소유자이고 아직 제출하지
-  않았을 때만 올라간다.
+  `window` 가 `blur` 될 때 1회로 센다. 한 번의 탭 전환이 두 이벤트를 모두 내므로,
+  「벗어나 있는 상태」를 들고 `focus` 또는 `visible` 로 돌아오기 전까지는 다시
+  세지 않는다. (처음에는 1초 창으로 묶었으나 1초 안의 서로 다른 두 이탈을 덜
+  세므로 상태 방식으로 바꿨다 — `docs/evidence/22-leave-count-undercount.md`.)
+- **서버 액션 `recordLeave` 로 보낸다.** `sendBeacon` 과 `/api/leave` 라우트
+  핸들러는 쓰지 않았다(그런 라우트를 만들지 않았다). Next 가 서버 액션 POST 의
+  출처를 확인하므로 교차 출처 요청은 실행 전에 거부된다.
+- 서버 액션은 `qz_record_leave` 를 부른다. 응시 소유자이고 아직 제출하지
+  않았을 때만 올라간다. 클라이언트는 횟수를 보내지 않는다.
 - **화면 이탈을 막지 않는다.** 경고창이나 포커스 가로채기를 넣지 않는다.
 - 응시자 화면의 횟수는 서버 값으로 렌더하고, 이벤트가 나면 화면에서 1 올려
   보여준다. 점수에는 영향이 없다.
@@ -535,7 +539,9 @@ where  a.submitted_at is not null
 **오픈라우터 키가 없어도 앱이 멈추지 않는다.** 키는 아직 없는 상태이므로 이
 경로를 먼저 "실패하는 경로"로 만들고, 키가 생기면 값만 채운다.
 
-`POST /api/ai-draft` 의 동작:
+서버 액션 `aiDraft`(`app/contests/[id]/manage/actions.ts`)가 `lib/ai.ts` 를 부른다.
+(처음 설계의 `POST /api/ai-draft` 라우트 핸들러는 **만들지 않았다.** 아래 표의
+분기는 그대로 서버 액션 안에 있다.) 동작:
 
 ```
 키(OPENROUTER_API_KEY)가 없다          → { ok: false, reason: 'NO_KEY' }
@@ -704,44 +710,44 @@ where  a.submitted_at is not null
   양쪽에 둔다.
 - 채점용 계정 5개는 공고 4.2절 1번 표의 표시 이름을 그대로 쓴다.
 
-### 17.4 `/api/leave` 남용 방어
+### 17.4 이탈 기록 남용 방어
 
-- `Sec-Fetch-Site` 가 `same-origin` 이 아니거나 `Origin` 이 배포 주소가 아니면
-  거부한다.
-- `qz_record_leave` 가 이미 응시 소유자이고 미제출일 때만 올린다.
+> **구현과 맞춘 기록 (2026-12-11).** 이 절은 처음에 `/api/leave` 라우트
+> 핸들러를 전제로 썼으나, **그 라우트는 만들지 않았다.** 이탈 기록은 서버 액션
+> `recordLeave`(`app/contests/[id]/attempt/actions.ts`)이고, 라우트 핸들러는
+> `app/auth/callback/route.ts` 하나뿐이다. 아래는 지금 구현 그대로다.
+
+- 서버 액션이므로 Next 가 POST 의 `Origin` 을 같은 출처로 확인하고, 교차 출처
+  요청은 액션이 실행되기 전에 거부된다. 별도의 `Sec-Fetch-Site` 검사는 두지
+  않았다.
+- 신원과 상태는 DB가 다시 본다 — `qz_record_leave` 가 `auth.uid()` 로 응시
+  소유자인지, 아직 미제출인지 확인할 때만 올린다. 클라이언트는 횟수를 보내지
+  않고 `attempt_id` 만 보낸다.
 - `leave_count` 에 상한(9999)을 둔다. 이 값은 점수에 영향이 없으므로(R-27)
   남용해도 순위가 바뀌지 않는다.
+- 한 번의 탭 전환이 `blur` 와 `visibilitychange` 를 둘 다 내므로, 클라이언트는
+  「벗어나 있는 상태」를 들고 `focus`/`visible` 로 돌아오기 전까지 다시 세지
+  않는다(`LeaveCounter.tsx`). 이는 화면 쪽 중복 제거일 뿐이고, 세는 주체는
+  어디까지나 DB 함수다.
 
-### 17.5 로그인 시도 제한 — 채점을 막지 않는 것이 최우선
+### 17.5 로그인 시도 제한 — 취소함 (2026-12-11)
 
-채점은 2~3회 반복되고 매번 계정 5개로 여러 번 로그인하며, **같은 IP에서 짧은
-시간에 로그인이 몰린다.** 제한이 빡세면 채점 프로그램이 막혀 공고 3.2절 2번대로
-거의 전 항목이 실패하고 앱 점수가 최저점이 된다. 5.1절의 `starts_at` 과 같은
-종류의 함정이므로 느슨하게 설계한다.
-
-- **성공한 로그인은 절대 세지 않는다.** 성공하면 그 이메일의 실패 기록을 지운다.
-- **실패만 센다.** 같은 **이메일** 기준 10분에 실패 20회를 넘으면 거절한다.
-- **차단은 5분**이고 시간이 지나면 저절로 풀린다. 계정을 잠그지 않고, 비밀번호
-  변경이나 관리자 해제를 요구하지 않는다 — 공고 3.2절 6번은 채점 기간의 비밀번호
-  변경을 감점 사유로 둔다.
-- **IP 단위 전면 차단을 하지 않는다.** 집계 단위는 이메일뿐이다.
-
-> **이 제한이 채점 프로그램을 막지 않는 근거**: 집계 대상이 실패한 로그인뿐이고
-> 성공은 세지 않으므로, 올바른 비밀번호를 쓰는 채점 프로그램은 같은 IP에서 몇
-> 번을 로그인하든 횟수가 0으로 유지되어 임계값(이메일당 10분 20회)에 도달할 수
-> 없다.
-
-- 서버리스에서는 메모리 카운터가 소용없으므로 작은 테이블
-  `qz_login_failures(email, failed_at)` ⊕ 에 **실패만** 기록하고 10분 창으로
-  센다. 이 테이블은 `anon`·`authenticated` 에게 권한을 주지 않고 서버에서만
-  다룬다.
-- 오류 문구는 "이메일이 없음"과 "비밀번호가 틀림"을 **구별하지 않는다.** 계정
-  존재 여부가 드러나지 않게 한다.
+> **이 절의 설계는 구현하지 않았고, 계획에서 뺐다.** 공고 12/04 판 전문을
+> 「시도」·「연속」·「차단」·「레이트」·「잠금」으로 검색해 **로그인 시도 제한을
+> 요구하는 구절이 없음**을 확인했다(유일한 「잠금」은 12쪽의 lock 파일 이야기).
+> CLAUDE.md 0절이 「공고에 없는 기능을 임의로 더하지 않는다」고 하므로 뺐다.
+> 되돌린 커밋은 `f857674` 이고, 근거는 `docs/PLAN.md` 의 「과제 13」 항목에 있다.
+>
+> `db/schema.sql` 의 `qz_login_failures` 표는 **남아 있으나 앱이 쓰지 않는다**
+> (`app/`·`lib/` 에서 참조 0). 지우려면 DROP 이 필요해 남겼다 —
+> `docs/TODO.md` 에 적어 두었다.
 
 ### 17.6 그 밖에
 
-- 비밀값은 N-01·N-02대로 서버 환경변수에만 둔다. `admin.ts` 는 런타임에서
-  import 하지 않는다(3.1절).
+- 비밀값은 N-01·N-02대로 서버 환경변수에만 둔다. (처음 설계의
+  `lib/supabase/admin.ts` 는 **만들지 않았다**. `lib/supabase/` 에는
+  `client.ts`·`server.ts` 뿐이고, secret 키를 쓰는 코드는 런타임에 없다.
+  AI 호출은 `lib/ai.ts` 가 `import 'server-only'` 로 서버에 묶여 있다.)
 - 오류 응답에 DB 메시지 원문이나 스택을 담지 않는다. 서버 로그에만 남긴다.
 - `result` 의 「막힘: …」 설명은 규칙 위반 사실만 적고 내부 구조를 설명하지 않는다.
 

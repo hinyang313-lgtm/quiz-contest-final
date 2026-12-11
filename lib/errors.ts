@@ -45,5 +45,8 @@ export function blockedMessage(err: unknown): string {
   if (raw.includes('row-level security') || raw.includes('permission denied')) {
     return '막힘: 권한이 없습니다'
   }
-  return `막힘: ${raw}`
+  // DB 메시지 원문(제약 이름 등)은 주소줄과 result 요소에 그대로 찍힌다.
+  // DESIGN.md 17절대로 원문은 서버 로그에만 남기고 화면에는 일반 문구를 쓴다.
+  console.error('[blockedMessage] 표에 없는 오류:', raw)
+  return '막힘: 요청을 처리할 수 없습니다'
 }

@@ -44,7 +44,11 @@ export async function updateQuestion(formData: FormData) {
 
   // approved 는 건드리지 않는다. RLS 정책이 approved = false 인 행만 허용하고,
   // 트리거가 시작 뒤 변경을 막는다.
-  const { error } = await supabase
+  // RLS 정책이 approved = false 인 행만 허용하므로, 폼을 열어 둔 사이에 그
+  // 문항이 승인되면 이 UPDATE 는 오류가 아니라 **0행**으로 돌아온다. .select()
+  // 로 바뀐 행을 받아 세지 않으면 아무것도 안 바뀌었는데 「제출」로 알리게 된다.
+  // 공고 2.6절은 금지된 동작을 「막힘」으로 시작하라고 한다.
+  const { data: changed, error } = await supabase
     .from('qz_questions')
     .update({
       body,
@@ -56,7 +60,11 @@ export async function updateQuestion(formData: FormData) {
     })
     .eq('id', questionId)
     .eq('contest_id', contestId)
+    .select('id')
 
   if (error) redirect(back(blockedMessage(error)))
+  if (!changed || changed.length === 0) {
+    redirect(back('막힘: 승인된 문항이거나 시작 시각이 지나 고칠 수 없습니다'))
+  }
   redirect(`/contests/${contestId}?result=${encodeURIComponent('제출: 초안을 고쳤습니다')}`)
 }

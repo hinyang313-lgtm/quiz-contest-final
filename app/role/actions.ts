@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { safeInternalPath } from '@/lib/route-types'
 import { createClient } from '@/lib/supabase/server'
 import { blockedMessage } from '@/lib/errors'
 
@@ -14,7 +15,8 @@ import { blockedMessage } from '@/lib/errors'
 export async function chooseRole(formData: FormData) {
   const role = String(formData.get('role') ?? '')
   const displayName = String(formData.get('display_name') ?? '').trim()
-  const next = String(formData.get('next') ?? '/') || '/'
+  // 폼의 hidden next 도 보내는 쪽이 고칠 수 있으므로 여기서도 검사한다.
+  const next = safeInternalPath(String(formData.get('next') ?? '/'))
 
   const fail = (msg: string) =>
     redirect('/role?next=' + encodeURIComponent(next) + '&error=' + encodeURIComponent(msg))

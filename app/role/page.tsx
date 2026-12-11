@@ -1,11 +1,12 @@
 import { redirect } from 'next/navigation'
 import { getMe } from '@/lib/session'
-import { one, type SearchParams } from '@/lib/route-types'
+import { one, safeInternalPath, type SearchParams } from '@/lib/route-types'
 import { chooseRole } from './actions'
 
 export default async function RolePage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams
-  const next = one(sp.next) ?? '/'
+  // 공고 3.1.1항: 외부 주소를 넣어 이 앱을 리디렉트 중계로 쓰는 것을 막는다.
+  const next = safeInternalPath(one(sp.next))
   const error = one(sp.error)
 
   const me = await getMe()

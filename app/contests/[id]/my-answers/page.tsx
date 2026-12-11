@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getMe } from '@/lib/session'
-import { one, type RouteParams, type SearchParams } from '@/lib/route-types'
+import { one, safeResult, type RouteParams, type SearchParams } from '@/lib/route-types'
 import { fmt } from '@/lib/time'
 
 type Row = {
@@ -27,7 +27,9 @@ export default async function MyAnswersPage({
 }) {
   const { id } = await params
   const sp = await searchParams
-  const result = one(sp.result)
+  // 공고 2.6절: result 는 앱이 판정한 결과만 보인다. 주소줄로 임의의
+  // 글을 넣어 「제출: …」처럼 보이게 하는 것을 막는다.
+  const result = safeResult(one(sp.result))
 
   const me = await getMe()
   if (!me) redirect('/login')
