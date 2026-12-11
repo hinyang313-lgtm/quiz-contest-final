@@ -456,3 +456,41 @@ Playwright MCP 로 배포 앱을 시험하다가 찾았다.
   출제자 응시 목록이고 거기에도 있으므로 둘 다 있는 셈이다.
 - `contest-link` 가 대회 화면에도 있다(대회 주소를 글자로 보여 주는 `<a>`).
   둘 다 그 대회 화면을 가리킨다.
+
+## 15. 2026-12-11 — 14.1 을 고친 뒤 재확인
+
+커밋 `a5ffd33` 으로 문항 넣기·자료·AI 초안·승인을 대회 화면으로 옮겼다.
+고치기 전 상태는 커밋 `67cb941` 과 `docs/evidence/09-setter-contest-screen-before.txt`,
+고친 뒤는 `docs/evidence/10-setter-contest-screen-after.txt` 에 있다.
+
+### 15.1 출제자 쪽 (배포 앱, 빌드 a5ffd33)
+
+- 대회 화면에 2.6.1항이 요구하는 표지가 **빠진 것 없음** (대회 2개에서 확인)
+- 미승인 초안 1개인 대회에서 `question-approve` 1개
+- 「문항 다루기」 링크 없어짐. 공고가 허용한 「응시 목록」·「대회 고치기」만 남음
+- `/contests/<id>/manage` → HTTP 307 로 대회 화면으로 돌아감
+- 대회 화면에서 자료 저장 → 문항 저장 → 승인 → AI 초안을 눌러 모두 303 으로
+  `/contests/<id>?result=제출: …` 로 돌아옴 (`docs/evidence/11-setter-flow-on-contest-screen.txt`)
+
+### 15.2 응시 쪽 (Playwright MCP, 배포 앱)
+
+`docs/evidence/playwright/12-15-README.md` 와 png 4장.
+`contest-link` → `start-attempt` → `attempt-question`·`answer-choice` →
+`submit-answers` → `my-score` → 순위표가 모두 제자리에서 동작했다.
+점수 3점이 섞인 표시 위치를 섞기 전 번호로 되돌려 채점한 값과 일치했다.
+
+### 15.3 이번에 남긴 시험 데이터 (지우지 않음, 공고 4.2절)
+
+- 「검증 대회 F — 시각·공개전」 `d84e864a-…` — 2.6.10항 한국 시각 확인용. 응시자2 제출 1건
+- 「검증 대회 G — 초안 승인」 `aa000002-…` — 출제자 흐름 확인용. 승인 2개·초안 2개
+- 「검증 대회 H — 응시 경로 재확인」 `aa000003-…` — Playwright 재확인용. 응시자2 제출 1건
+
+### 15.4 아직 확인하지 않은 것
+
+- 깃허브 계정으로 실제 로그인해 배포 주소로 돌아오는 왕복 (제3자 서비스 실계정
+  로그인은 하지 않았다. 리디렉션 주소와 Supabase 설정만 확인함)
+- `leave-count` 가 화면 이탈로 올라가는 동작을 **배포 앱에서** 확인 (로컬에서는
+  0→1→2 로 오르는 것을 확인했다)
+- 로그인 시도 제한 (과제 13, `qz_login_failures` 테이블을 아직 쓰지 않음)
+- 초안 삭제 단추
+- `report/` 폴더

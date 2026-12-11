@@ -1,0 +1,28 @@
+배포 앱(빌드 a5ffd33) 의 대회 화면에서 출제자 흐름을 눌러 본 결과
+공고 2.6.1항대로 문항 넣기·자료·AI 초안·승인이 대회 화면에 있으므로,
+모든 POST 를 /contests/<id> 로 보냈다. 되돌아오는 주소도 대회 화면이어야 한다.
+
+1) source-save (자료 저장) → HTTP 303
+   Location: /contests/aa000002-0000-4000-8000-000000000002?result=%EC%A0%9C%EC%B6%9C%3A%20%EC%9E%90%EB%A3%8C%EB%A5%BC%20%EC%A0%80%EC%9E%A5%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4
+   (읽기 쉽게) /contests/aa000002-0000-4000-8000-000000000002?result=제출: 자료를 저장했습니다
+2) question-save (문항 저장) → HTTP 303
+   Location: /contests/aa000002-0000-4000-8000-000000000002?result=%EC%A0%9C%EC%B6%9C%3A%20%EC%B4%88%EC%95%88%EC%9D%84%20%EB%93%B1%EB%A1%9D%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4
+   (읽기 쉽게) /contests/aa000002-0000-4000-8000-000000000002?result=제출: 초안을 등록했습니다
+
+   지금 승인 폼(미승인 초안) 수: 2
+3) question-approve (승인) → HTTP 303
+   Location: /contests/aa000002-0000-4000-8000-000000000002?result=%EC%A0%9C%EC%B6%9C%3A%20%EB%AC%B8%ED%95%AD%EC%9D%84%20%EC%8A%B9%EC%9D%B8%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4
+   (읽기 쉽게) /contests/aa000002-0000-4000-8000-000000000002?result=제출: 문항을 승인했습니다
+
+4) 되돌아온 대회 화면
+   result 원문: '제출: 문항을 승인했습니다'
+   첫 낱말: '제출'  (공고 2.6.6항: 제출/지각/막힘/실패 로 시작)
+   question-approve 개수: 1
+   approval-cancel 개수: 2
+   source-text 입력칸에 저장한 자료가 들어 있음: True
+
+5) ai-draft (AI 초안 만들기) → HTTP 303
+   Location: /contests/aa000002-0000-4000-8000-000000000002?result=%EC%A0%9C%EC%B6%9C%3A%20AI%20%EC%B4%88%EC%95%88%EC%9D%84%20%EB%93%B1%EB%A1%9D%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4
+   (읽기 쉽게) /contests/aa000002-0000-4000-8000-000000000002?result=제출: AI 초안을 등록했습니다
+   result 원문: '제출: AI 초안을 등록했습니다'
+   승인 폼(미승인 초안) 수: 2

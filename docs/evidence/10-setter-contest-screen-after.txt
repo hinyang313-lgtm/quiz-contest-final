@@ -1,0 +1,19 @@
+배포 앱 재확인 — 고친 뒤 (빌드 a5ffd33)
+공고 2.6.1항: 「문항 넣기 칸, 승인 단추, 응시 시작 단추는 대회 링크로 연 대회 화면에 둠」
+
+== 대회 F (시작함, 초안 없음) 의 대회 화면 /contests/<id> ==
+  표지: ai-draft approval-cancel build-sha contest-link leaderboard-link logout my-answers-link question-body question-choice-1 question-choice-2 question-choice-3 question-choice-4 question-correct question-criterion question-evidence question-evidence-source question-save source-save source-text submitter
+  2.6.1항이 요구하는 것 중 빠진 것: (없음)
+  question-approve 개수: 0
+  링크 글자: [('leaderboard', '순위표'), ('my-answers', '내 답안'), ('attempts', '응시 목록')]
+  문항 다루기 링크 남아 있음: False
+  /manage → HTTP 307 · Location /contests/d84e864a-598a-438a-9f9c-1d6c39b5f2f0
+
+== 대회 G (시작 전, 미승인 초안 1개) 의 대회 화면 /contests/<id> ==
+  표지: ai-draft build-sha contest-link leaderboard-link logout my-answers-link question-approve question-body question-choice-1 question-choice-2 question-choice-3 question-choice-4 question-correct question-criterion question-evidence question-evidence-source question-save source-save source-text submitter
+  2.6.1항이 요구하는 것 중 빠진 것: (없음)
+  question-approve 개수: 1
+  링크 글자: [('leaderboard', '순위표'), ('my-answers', '내 답안'), ('attempts', '응시 목록'), ('edit', '대회 고치기'), ('edit', '이 초안 고치기')]
+  문항 다루기 링크 남아 있음: False
+  /manage → HTTP 307 · Location /contests/aa000002-0000-4000-8000-000000000002
+
