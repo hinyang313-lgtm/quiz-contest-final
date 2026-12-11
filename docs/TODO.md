@@ -494,3 +494,17 @@ Playwright MCP 로 배포 앱을 시험하다가 찾았다.
 - 로그인 시도 제한 (과제 13, `qz_login_failures` 테이블을 아직 쓰지 않음)
 - 초안 삭제 단추
 - `report/` 폴더
+
+## 16. 2026-12-11 — leave-count 배포 앱 확인 완료
+
+§15.4 의 「`leave-count` 가 화면 이탈로 올라가는 동작을 배포 앱에서 확인」을 마쳤다.
+증거: `docs/evidence/17-leave-count-deployed.md`, `docs/evidence/16-…txt`.
+
+- 응시 시작 직후 0 → 떠날 때마다 1씩 올라 DB 4까지
+- 출제자 응시 목록(공고 2.6.6항이 지정한 위치)에 값 4, 숫자만, 이메일 없음
+- 못 한 것: Playwright 탭 전환으로는 blur 가 안 쏘여 그 경로로는 확인 못 함.
+  `visibilitychange` 분기(`visibilityState === 'hidden'`)도 실행시키지 못함.
+
+남은 것: 깃허브 계정 실제 로그인 왕복, 로그인 시도 제한(과제 13), 초안 삭제 단추,
+`report/` 폴더. 이번에 남긴 시험 데이터: 「검증 대회 I — 이탈 집계」 `aa000004-…`
+(응시자2 미제출 응시 1건, 이탈 4).
