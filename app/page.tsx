@@ -68,7 +68,13 @@ export default async function HomePage() {
               className="rounded border border-black/15 p-3 dark:border-white/20"
             >
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <Link href={`/contests/${row.id}`} className="font-medium underline">
+                {/* 공고 2.6.1항·2.6.6항: 첫 화면의 대회 목록에서 대회마다 그 대회
+                    화면으로 가는 링크에 contest-link 를 둔다. */}
+                <Link
+                  data-testid="contest-link"
+                  href={`/contests/${row.id}`}
+                  className="font-medium underline"
+                >
                   {row.title}
                 </Link>
                 <span className="rounded bg-black/5 px-2 py-0.5 text-xs dark:bg-white/10">
