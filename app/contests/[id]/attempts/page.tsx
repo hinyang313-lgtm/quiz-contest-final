@@ -84,7 +84,7 @@ export default async function AttemptsPage({ params }: { params: RouteParams<'id
       )}
 
       <Link href={`/contests/${id}`} className="text-sm underline">
-        문항 화면으로
+        대회 화면으로
       </Link>
     </div>
   )
