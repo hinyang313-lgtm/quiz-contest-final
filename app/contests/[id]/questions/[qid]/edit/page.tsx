@@ -13,7 +13,7 @@ const CHOICE_TESTIDS = [
 ] as const
 
 // 초안 고치기. 공고 2.2절 1번 「자기가 만든 대회의 문항과 정답만 등록하거나
-// 수정할 수 있음」. manage 화면과 다른 화면이므로 question-* 표지가 겹치지 않는다.
+// 수정할 수 있음」. 대회 화면과 다른 화면이므로 question-* 표지가 겹치지 않는다.
 export default async function EditQuestionPage({
   params,
   searchParams,
@@ -59,7 +59,7 @@ export default async function EditQuestionPage({
   return (
     <div className="space-y-5">
       <h1 className="text-xl font-semibold">초안 고치기</h1>
-      <Link href={`/contests/${id}/manage`} className="text-sm underline">
+      <Link href={`/contests/${id}`} className="text-sm underline">
         문항 화면으로 돌아가기
       </Link>
 

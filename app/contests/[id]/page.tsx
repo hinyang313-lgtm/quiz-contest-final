@@ -5,6 +5,7 @@ import { one, type RouteParams, type SearchParams } from '@/lib/route-types'
 import { fmt } from '@/lib/time'
 import { getOrigin } from '@/lib/origin'
 import { startAttempt } from './attempt/actions'
+import SetterPanel from './_SetterPanel'
 
 export default async function ContestPage({
   params,
@@ -104,12 +105,16 @@ export default async function ContestPage({
         )}
         {isSetter && (
           <>
-            <Link href={`/contests/${id}/manage`} className="underline">
-              문항 다루기
-            </Link>
+            {/* 공고 2.6.1항: 출제자가 보는 응시 목록만 링크가 허용된다.
+                링크 글자는 「응시 목록」으로 한다. */}
             <Link href={`/contests/${id}/attempts`} className="underline">
               응시 목록
             </Link>
+            {now < starts && (
+              <Link href={`/contests/${id}/edit`} className="underline">
+                대회 고치기
+              </Link>
+            )}
           </>
         )}
       </div>
@@ -161,6 +166,9 @@ export default async function ContestPage({
           </p>
         )}
       </section>
+
+      {/* 공고 2.6.1항: 문항 넣기 칸과 승인 단추는 대회 링크로 연 이 화면에 둔다. */}
+      {isSetter && <SetterPanel contestId={id} startsAt={contest.starts_at} />}
     </div>
   )
 }

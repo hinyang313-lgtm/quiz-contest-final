@@ -1,0 +1,9 @@
+출제자가 본 대회 화면 /contests/<id> 의 표지:
+   build-sha contest-link leaderboard-link logout my-answers-link submitter
+  공고 2.6.1항이 이 화면에 요구하는 것 중 없는 것:
+   question-body question-choice-1 question-choice-2 question-choice-3 question-choice-4 question-correct question-save source-text source-save ai-draft question-criterion question-evidence question-evidence-source question-approve
+  start-attempt 있음: False (출제자는 자기 대회에 응시 못 하므로 없는 게 맞음)
+  대회 화면의 링크 글자: [('manage', '문항 다루기'), ('attempts', '응시 목록')]
+
+문항 넣기·승인이 실제로 있는 화면 /contests/<id>/manage 의 표지:
+   ai-draft approval-cancel build-sha logout question-body question-choice-1 question-choice-2 question-choice-3 question-choice-4 question-correct question-criterion question-evidence question-evidence-source question-save source-save source-text submitter

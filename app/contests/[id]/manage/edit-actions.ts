@@ -58,5 +58,5 @@ export async function updateQuestion(formData: FormData) {
     .eq('contest_id', contestId)
 
   if (error) redirect(back(blockedMessage(error)))
-  redirect(`/contests/${contestId}/manage?result=${encodeURIComponent('제출: 초안을 고쳤습니다')}`)
+  redirect(`/contests/${contestId}?result=${encodeURIComponent('제출: 초안을 고쳤습니다')}`)
 }

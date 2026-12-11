@@ -78,7 +78,7 @@ export async function createContest(formData: FormData) {
   if (error || !data) {
     redirect('/contests/new?result=' + encodeURIComponent(blockedMessage(error)))
   }
-  redirect(`/contests/${data.id}/manage`)
+  redirect(`/contests/${data.id}`)
 }
 
 export async function updateContest(formData: FormData) {
@@ -114,5 +114,5 @@ export async function updateContest(formData: FormData) {
     .eq('id', contestId)
 
   if (error) redirect(back + '?result=' + encodeURIComponent(blockedMessage(error)))
-  redirect(`/contests/${contestId}/manage`)
+  redirect(`/contests/${contestId}`)
 }

@@ -6,7 +6,7 @@ import { blockedMessage } from '@/lib/errors'
 import { draftQuestion } from '@/lib/ai'
 
 const back = (id: string, msg: string) =>
-  `/contests/${id}/manage?result=${encodeURIComponent(msg)}`
+  `/contests/${id}?result=${encodeURIComponent(msg)}`
 
 /** 서버에서 신원과 소유·시각을 다시 확인한다. */
 async function requireSetter(contestId: string) {
