@@ -647,7 +647,14 @@ revoke select on qz_attempts, qz_attempt_questions, qz_responses from anon;
 응답을 나란히 남긴다. 19.1 을 먼저 하면 시작 전은 `42501`, 시작 뒤도 `42501`
 이 되어 「영구히 못 지운다」는 사실이 응답에 드러난다.
 
-### 19.3 leave-count 마지막 수정 재측정 (지적 4)
+### 19.3 leave-count 마지막 수정 재측정 (지적 4) — **끝냄 (2026-12-12)**
+
+> 배포 `552adfd`(= `f595b17` 의 LeaveCounter) 에서 새 응시로 재측정했고 A·B·C
+> 셋 다 기대값과 일치했다. 화면 4, DB 4. 기록은
+> `docs/evidence/24-leave-count-remeasured.md`.
+> 아래는 그때 남겨 둔 할 일 원문이다.
+
+#### (원문)
 
 커밋 `f595b17`(`busy` 제거)을 배포까지 했으나 **재측정하지 못했다.** 쓰던
 응시가 제출 상태로 바뀌어 응시 화면이 `my-answers` 로 넘어갔다.
@@ -670,3 +677,6 @@ revoke select on qz_attempts, qz_attempt_questions, qz_responses from anon;
   「채점용 계정으로 미리 개최한 대회와 응시는 남아 있어도 됨」이라고 하므로
   남겨도 되지만, 제목이 시험용임이 드러나므로 지우는 쪽이 깔끔하다.
   지우려면 DELETE 가 필요하다.
+- 대회 K (`aa000006-0000-4000-8000-000000000006`, 「검증 대회 K — leave-count
+  재측정」) 와 응시자2의 미제출 응시 1건. 19.3 재측정에 쓴 것이다. 같은 이유로
+  남겨도 되지만 지우는 쪽이 깔끔하다.
