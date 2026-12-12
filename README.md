@@ -98,9 +98,14 @@
 ### 더한 뷰와 함수
 
 - 뷰: `qz_leaderboard`(순위표 — 이메일 열 없음), `qz_contest_public`(대회 목록)
-- 함수: `qz_start_attempt`, `qz_get_attempt`, `qz_submit_answers`,
-  `qz_record_leave`, `qz_approve_question`, `qz_my_answers`,
-  `qz_contest_attempts`, `qz_time_limit`
+- 함수 12개:
+  - 응시 — `qz_start_attempt`, `qz_get_attempt`, `qz_submit_answers`,
+    `qz_record_leave`, `qz_my_answers`, `qz_time_limit`
+  - 출제 — `qz_approve_question`, `qz_unapprove_question`,
+    `qz_contest_attempts`
+  - 거듦 — `qz_shuffle4`(선택지 순서 섞기)
+  - 트리거 함수 — `qz_contest_time_guard`, `qz_question_start_guard`
+    (시작 시각이 지난 뒤의 변경을 막는다)
 
 전체 정의는 [`db/schema.sql`](db/schema.sql) 에 있다.
 

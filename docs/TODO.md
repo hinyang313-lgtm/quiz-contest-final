@@ -603,3 +603,70 @@ DELETE 정책이 아예 없어 RLS 가 기본값으로 막는다.
 
 - 깃허브 계정으로 실제 로그인해 앱을 쓴 화면 (**제출자 본인이 해야 함**, 공고 16쪽 7번)
 - 보고서 PDF 를 `report/` 에 두기 (공고 18쪽 5번)
+
+---
+
+## 19. rule-reviewer 검토에서 남은 것 (2026-12-11~12)
+
+서브에이전트 `rule-reviewer` 를 `main`(`ef04ce4`)에 띄워 받은 지적 8건 가운데
+6건은 고쳤다(커밋 `3438422`, `f595b17`). 기록은
+`docs/evidence/23-rule-reviewer-review.md` 에 있다. 남은 것은 아래 3건이다.
+
+### 19.1 `qz_sources` 등의 테이블 권한 회수 (지적 3) — 아직 안 고침
+
+`db/schema.sql` 이 「정책 없음으로 막는다」고 적어 둔 자리에 테이블 권한이
+남아 있다. 실제 피해는 없다(RLS 가 0행으로 막는다). 문제는 **막혔다는 사실이
+응답에 드러나지 않아 증거로 쓸 수 없다**는 것이다. SQL 로 확인한 틈:
+
+```
+qz_sources          | authenticated | DELETE
+qz_profiles         | anon          | INSERT
+qz_attempts         | anon          | SELECT
+qz_attempt_questions| anon          | SELECT
+qz_responses        | anon          | SELECT
+```
+
+할 일 — 마감 전에만 할 수 있다(공고 3.2절 1번):
+
+```sql
+revoke delete on qz_sources from anon, authenticated;
+revoke insert on qz_profiles from anon;
+revoke select on qz_attempts, qz_attempt_questions, qz_responses from anon;
+```
+
+`db/schema.sql` 4절에도 같은 줄을 더해야 한다.
+
+### 19.2 증거 18 의 ⑤ 를 다시 찍기 (지적 3에 딸린 것)
+
+`docs/evidence/18-delete-blocked-after-start.txt` 의 ⑤ 「시작한 대회의 자료를
+그 출제자가 삭제 → HTTP 200 []」 는 **「시작 뒤」 규칙의 증거로 쓸 수 없다.**
+`qz_sources` 에 DELETE 정책이 없어 시작 전 대회에 보내도 같은 응답이 올 것으로
+보인다(실측은 못 했다 — 승인을 받지 못해 요청을 보내지 않았다).
+
+할 일: 시작 **전** 대회와 시작 **뒤** 대회 두 가지에 같은 DELETE 를 보내
+응답을 나란히 남긴다. 19.1 을 먼저 하면 시작 전은 `42501`, 시작 뒤도 `42501`
+이 되어 「영구히 못 지운다」는 사실이 응답에 드러난다.
+
+### 19.3 leave-count 마지막 수정 재측정 (지적 4)
+
+커밋 `f595b17`(`busy` 제거)을 배포까지 했으나 **재측정하지 못했다.** 쓰던
+응시가 제출 상태로 바뀌어 응시 화면이 `my-answers` 로 넘어갔다.
+
+할 일: 새 응시를 시작해 응시 화면에서 아래 3가지를 재고 출력을 남긴다.
+
+| 경우 | 기대 |
+|---|---|
+| A 한 번의 전환 (`blur` + `visibilitychange(hidden)`) | +1 |
+| B 벗어남 → `focus` 로 돌아옴 → 다시 벗어남 (간격 300ms) | **+2** |
+| C 돌아오지 않고 `blur` 2회 | +1 |
+
+`3438422` 에서는 B 가 +1 이었다(틀림). `f595b17` 에서 +2 가 되는지 확인해야
+한다. 코드에 `busy` 가 없어 걸러질 곳이 없지만 실행으로 보지 않았다.
+
+### 19.4 시험용으로 만든 것 정리
+
+- 대회 J (`aa000005-0000-4000-8000-000000000005`, 「검증 대회 J — 시작 전 자료
+  삭제」) 와 그 문항 1개·자료 1줄. 지적 2 재현에 쓴 것이다. 공고 4.2절은
+  「채점용 계정으로 미리 개최한 대회와 응시는 남아 있어도 됨」이라고 하므로
+  남겨도 되지만, 제목이 시험용임이 드러나므로 지우는 쪽이 깔끔하다.
+  지우려면 DELETE 가 필요하다.
