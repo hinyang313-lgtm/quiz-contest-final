@@ -292,7 +292,11 @@ revoke select on qz_attempts, qz_attempt_questions, qz_responses from anon;
 `qz_questions`·`qz_contests` 의 DELETE 정책이 `now() < starts_at` 을 보므로
 영향이 없다.
 
-고친 커밋: **없음.**
+고친 커밋: **없음** → **2026-12-12 에 고쳤다.** 마이그레이션
+`revoke_unused_grants_where_no_policy` 로 권한 3줄을 회수하고 `db/schema.sql`
+4절에도 넣었다. 요청을 보내 확인했고 네 자리 모두 `0행 성공` 에서
+`42501 permission denied` 로 바뀌었다 — `docs/evidence/25-revoke-grants-without-policy.md`.
+단 증거 18 의 ⑤ 재촬영(시작 전/뒤 두 가지)은 여전히 못 했다.
 
 ---
 
@@ -577,7 +581,7 @@ grep -o 'evil\.example[^<"]*'` 이고 **출력이 한 줄도 없다.** 응답 HT
 |---|---|---|---|---|
 | 1 | 열린 리디렉트 `/role?next=` | **예** (307 + 외부 `Location`) | 예 | `3438422` |
 | 2 | 0행 UPDATE 를 「제출」로 보고 | **예** (result 원문 + DB 본문 대조) | 예 | `3438422` |
-| 3 | `qz_sources` DELETE 권한 미회수 | 권한/정책 틈은 예, **「시작 전에도 같다」는 아니오** | 예, **미수정** | 없음 |
+| 3 | `qz_sources` DELETE 권한 미회수 | 권한/정책 틈은 예, **「시작 전에도 같다」는 아니오** | 예, **수정 완료** (증거 25) | 마이그레이션 `revoke_unused_grants_where_no_policy` |
 | 4 | leave-count 를 덜 셈 | **예** (+1 두 번 측정), 마지막 수정도 **재측정 완료** (증거 24) | 예 | `3438422`, `f595b17` |
 | 5 | `result` 반사 | **예** (「제출: 100점」이 찍힘) | 예, **부분만 수정** | `3438422` |
 | 6 | 막힘에 DB 원문 노출 | **아니오** (정적 확인만, 트리거 못 찾음) | 예 | `3438422` |

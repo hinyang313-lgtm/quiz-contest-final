@@ -218,6 +218,24 @@ revoke all on qz_login_failures from anon, authenticated;
 -- 로그인하지 않은 사람에게는 쓰기 권한 자체를 남기지 않는다.
 revoke insert, update, delete on qz_contests from anon;
 
+-- 정책이 없는 자리에는 권한도 남기지 않는다 (2026-12-12 에 메운 것).
+--
+-- 위 묶음을 처음 쓸 때 아래 네 자리를 빠뜨렸다. 정책이 없는
+-- SELECT/INSERT/DELETE 는 오류가 아니라 **0행 성공**으로 돌아오므로, 막혔다는
+-- 사실이 응답에 드러나지 않아 공고 3.1.1항의 허점 점검에서 차단을 확인할 수
+-- 없다. 권한을 회수하면 42501 permission denied 로 돌아온다.
+--
+-- qz_sources 에는 delete 정책이 아예 없고 앱에도 삭제 경로가 없다.
+revoke delete on qz_sources from anon, authenticated;
+
+-- 역할 선택은 auth.getUser() 로 로그인을 확인한 뒤이므로 authenticated 로
+-- 실행된다. 로그인하지 않은 사람에게 쓰기 권한을 남기지 않는다.
+revoke insert on qz_profiles from anon;
+
+-- 응시 관련 세 표의 select 정책은 모두 to authenticated 뿐이다. 외부인은
+-- 대회 목록·대회 화면·순위표만 볼 수 있다 (공고 2.3절).
+revoke select on qz_attempts, qz_attempt_questions, qz_responses from anon;
+
 -- TRUNCATE 는 RLS 를 아예 거치지 않으므로 어느 테이블에서도 남겨두지 않는다.
 revoke truncate, references, trigger on
   qz_profiles, qz_contests, qz_questions, qz_sources,
